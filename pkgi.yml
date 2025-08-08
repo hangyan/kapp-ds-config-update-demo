@@ -1,0 +1,25 @@
+---
+apiVersion: packaging.carvel.dev/v1alpha1
+kind: PackageInstall
+metadata:
+  name: test-ds-1
+spec:
+  syncPeriod: 10s
+  serviceAccountName: cluster-admin
+  packageRef:
+    refName: test.vmware.com
+    versionSelection:
+      constraints: 1.0.0
+  values:
+  - secretRef:
+      name: antrea-demo-values
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: antrea-demo-values
+stringData:
+  values.yml: |
+    ---
+    key: newvvv
+    

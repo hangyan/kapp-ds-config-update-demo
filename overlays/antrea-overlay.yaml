@@ -1,0 +1,27 @@
+#@ load("@ytt:overlay", "overlay")
+#@ load("@ytt:data", "data")
+
+#@ not_cm_1 = overlay.not_op(overlay.subset({"kind": "ConfigMap", "metadata": {"name": "bootstrap-config"}}))
+#@ not_cm_2 = overlay.not_op(overlay.subset({"kind": "ConfigMap", "metadata": {"name": "cluster-id"}}))
+#@ all_cm = overlay.subset({"kind": "ConfigMap"})
+#@overlay/match by=overlay.and_op(not_cm_1, not_cm_2, all_cm),expects="1+"
+---
+kind: ConfigMap
+metadata:
+  #@overlay/match missing_ok=True
+  annotations:
+    #@overlay/match missing_ok=True
+    kapp.k14s.io/versioned: ""
+    #@overlay/match missing_ok=True
+    kapp.k14s.io/versioned-keep-original: ""
+    #@overlay/match missing_ok=True
+    kapp.k14s.io/num-versions: "3"
+data:
+  #@overlay/merge
+  key: #@ data.values.key
+
+#@overlay/match by=overlay.subset({"kind":"DaemonSet","metadata":{"name": "simple-ds"}})
+---
+spec:
+  updateStrategy:
+    type: OnDelete

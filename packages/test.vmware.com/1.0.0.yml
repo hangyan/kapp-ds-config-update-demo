@@ -1,0 +1,37 @@
+apiVersion: data.packaging.carvel.dev/v1alpha1
+kind: Package
+metadata:
+  name: test.vmware.com.1.0.0
+  namespace: default
+spec:
+  refName: test.vmware.com
+  version: 1.0.0
+  releasedAt: "2025-08-08T05:33:00Z"
+  licenses:
+  - "Apache License 2.0"
+  template:
+    spec:
+      syncPeriod: 5m
+      fetch:
+      - imgpkgBundle:
+          image: ""
+      template:
+      - ytt:
+          paths:
+          - base/
+          - overlays/
+      deploy:
+      - kapp:
+          rawOptions:
+          - --wait-timeout=30s
+  valuesSchema:
+    openAPIv3:
+      type: object
+      additionalProperties: false
+      description: Configuration for the simple Antrea package
+      properties:
+        key:
+          type: string
+          description: A custom key to be added to the simple-config ConfigMap's data section
+          default: "vvv"
+

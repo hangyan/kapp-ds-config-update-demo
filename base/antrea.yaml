@@ -1,0 +1,61 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: simple-config
+data:
+  key: value
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simple-deploy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: simple
+  template:
+    metadata:
+      labels:
+        app: simple
+    spec:
+      containers:
+      - name: app
+        image: busybox
+        command: ["sleep", "infinity"]
+        volumeMounts:
+        - name: config
+          mountPath: /config
+      volumes:
+      - name: config
+        configMap:
+          name: simple-config
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: simple-ds
+spec:
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: simple-ds
+  template:
+    metadata:
+      labels:
+        app: simple-ds
+    spec:
+      containers:
+      - name: app
+        image: busybox
+        command: ["sleep", "infinity"]
+        volumeMounts:
+        - name: config
+          mountPath: /config
+      volumes:
+      - name: config
+        configMap:
+          name: simple-config
+
