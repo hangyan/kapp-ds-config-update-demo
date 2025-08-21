@@ -25,3 +25,12 @@ data:
 spec:
   updateStrategy:
     type: OnDelete
+
+
+#@overlay/match by=overlay.subset({"kind": "DaemonSet", "metadata": {"name": "simple-ds"}})
+---
+metadata:
+  #@overlay/match missing_ok=True
+  annotations:
+    #@overlay/match missing_ok=True
+    kapp.k14s.io/update-strategy: always-replace
